@@ -20,6 +20,11 @@ Reusable skills for projects.
 - `ops/aws-impersonate/` — AWS CLI login for an IAM user with `aws login --remote` (username + password, no SSO, no CLI install), then identity check.
 - `ops/pr-evidence/` — Attach the proof of a change to a GitHub PR description, refresh it after new commits, and check before handoff that a PR changing code carries current proof (`attach`, `skip --reason`, `check`). Proof is screenshots or text evidence: database rows, log excerpts, test tool output. Works on any github.com repo, public or private: images are uploaded with `gh pr edit --attach`, text evidence is shown inline in collapsed blocks, and the section records which commit the proof shows.
 
+## Lifestyle
+
+- `lifestyle/bottom-up/` — Spiega qualsiasi concetto dal basso, in parole semplici, in modo che basti leggerlo una volta per capirlo davvero (`/bottom-up`, "spiegamelo da zero").
+- `lifestyle/like-a-bro/` — Scrive o riscrive testi con la voce di Luca: diretta, amichevole, concreta, adattata a pubblico, rapporto e canale.
+
 ## Metodo T3 Code (`/gang`)
 
 Un solo tavolo per far lavorare più modelli insieme senza fare copia-incolla tra finestre. Le regole vivono nella skill `engineer/gang/`: non serve creare subagenti né un `TEAM.md` in ogni progetto.
