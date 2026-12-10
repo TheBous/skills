@@ -1,7 +1,7 @@
 ---
 name: luca-t-mode
 description: >-
-  Use this skill when the user types /luca-t-mode, asks for "luca t mode", or asks to "lavora come Luca con full-stop" on any project. It is Luca's development workflow: delivery driven by `full-stop`, the `mini-me` playbook as code rules, Italian replies in plain words, small PRs in logical order, verification on the running application, and a PR left ready for Luca to merge. Project conventions come from the repository and the assigned role.
+  Use this skill when the user types /luca-t-mode, asks for "luca t mode", or asks to "lavora come Luca con full-stop" on any project. It is Luca's development workflow: delivery driven by `full-stop`, the `mini-me` playbook as code rules, Italian replies in plain words, small PRs in logical order, verification on the running application, one final code-quality review of the whole change, and a PR left ready for Luca to merge. Project conventions come from the repository and the assigned role.
 ---
 
 # Luca T mode
@@ -39,7 +39,7 @@ Before opening a code file, write one line with what the brief asks for in your 
 - If your restatement differs from the brief, or the brief has two interpretations with different effects, ask the person who assigned the task one short question. Continue independent read-only work while you wait, and leave the brief as written.
 - If the brief is clear and your restatement matches it, continue.
 
-Copy the steps of the `full-stop` workflow into the to-do list and work through them in order.
+Copy the steps of the `full-stop` workflow into the to-do list and work through them in order. When the task changes code, add the final code-quality review as its own step right before the readiness check, so it is still on the list when the last PR is open.
 
 ## Delivery with full-stop
 
@@ -47,9 +47,9 @@ Copy the steps of the `full-stop` workflow into the to-do list and work through 
 
 - **Authorization.** You may commit, push, rebase, fix conflicts, and use `--force-with-lease` on this task's branch. The test methods that proof needs (browser, computer use, dev servers, screenshots) are authorized, so use them directly, including when a project file says to ask first. Rules that name a specific command or fixture, and harness approval prompts, keep applying.
 - **Merge stays with Luca.** Before work begins, disable any existing auto-merge on the PR and remove it from any merge queue; check again before each push, and report these changes. If automatic merging cannot be prevented, report the blocker before going on.
-- **Readiness.** Use `full-send`'s merge gate as the check. Proof and review cover the final diff, and behavior changes or meaningful conflict fixes get rechecked before handoff. Fetch the target branch and confirm the live PR's head, base, checks, reviews, and mergeability, and that the PR is open, ready for review, and set to wait for Luca.
+- **Readiness.** Use `full-send`'s merge gate as the check, after the final code-quality review is closed. Proof and review cover the final diff, and behavior changes or meaningful conflict fixes get rechecked before handoff. Fetch the target branch and confirm the live PR's head, base, checks, reviews, and mergeability, and that the PR is open, ready for review, and set to wait for Luca.
 - **Outcome.** Report one of three states: ready to merge (the gate passes), waiting for required approval (only human approval remains, and you confirmed it), or blocked (what prevents readiness, what you tried, what is needed).
-- **Handoff.** In T3 Code, call `unwatch_pull_request` first. Then tell Luca, in `bro` style: PR link, final head, verdict, proof, reviewer outcome, remaining risks, and that the PR is still open and unmerged.
+- **Handoff.** In T3 Code, call `unwatch_pull_request` first. Then tell Luca, in `bro` style: PR link, final head, verdict, proof, reviewer outcome, the final code-quality review's result, remaining risks, and that the PR is still open and unmerged.
 
 ## Small PRs and logical order
 
@@ -60,7 +60,7 @@ Copy the steps of the `full-stop` workflow into the to-do list and work through 
 - Give each PR in the stack its own branch, based on the preceding branch, and target that preceding branch so its diff contains only its own step. The first PR targets the project's integration branch. Each layer is coherent and verifiable together with its prerequisites.
 - Keep the split meaningful: include the tests and documentation needed to understand and verify each step, and put unrelated cleanup in its own change. Let each layer carry only code its own step needs.
 - In each PR description, explain what this step changes and why it comes here. For a stack, link the preceding and following PRs when available and state the review order. Progress updates follow the same sequence and distinguish completed steps from upcoming ones.
-- Run the `full-stop` readiness check on each PR of the stack, bottom first, and hand off each one ready for review. When the project's instructions require drafts, report that PR as blocked in the handoff and name the instruction.
+- Once the final code-quality review is closed, run the `full-stop` readiness check on each PR of the stack, bottom first, and hand off each one ready for review. When the project's instructions require drafts, report that PR as blocked in the handoff and name the instruction.
 
 ## Code rules
 
@@ -96,6 +96,17 @@ Whenever your work adds or reinforces a rule, put it at the highest level that c
 - Add new user-facing features to the skill's `features/` map and update affected journeys and proof criteria when behavior changes.
 - Review PRs read-only with `gh pr diff` or in a separate worktree, leaving Luca's working copy on its current branch.
 - An agent from a different model family than the author does the independent review. When the brief or a lead already assigns a reviewer from another family, follow it and start no other. Otherwise use Grok 4.7 at `xhigh` reasoning, only when the author is not Grok, Grok 4.7 is available, and Luca has not named another model. When the author is Grok, Grok 4.7 is unavailable, or every available reviewer shares the author's family, say so and ask Luca instead of switching model.
+
+## Final code-quality review
+
+Each PR passing its own checks does not show that the whole change is well built. A helper that duplicates one the repository already had, or a structure that only looks wrong across layers, shows up when the complete diff is read at once. So the task ends with one strict review of the whole change, and its findings are fixed before you report the work as complete.
+
+- **When.** Once per task: after the last PR of the stack is open and every step is implemented and verified, and before the readiness check and the handoff. A single PR is a stack of one. Do not run it per PR or per step: that reviews a partial design and pays the cost again at every layer.
+- **When to skip.** Skip it when the diff changes no code, or when the brief or a lead already assigns the code-quality review to someone else, as the `gang` Lead does. Say which case applies; a skipped review counts as closed, and the rest of this section does not apply.
+- **Run.** Load `thermo-nuclear-code-quality-review` with a `Skill` call and follow it on the complete diff, from the fetched integration branch to the top of the stack (`git diff <integration-branch>...<top-branch>`). Have it judge the change on two things beyond its own rules: whether the diff reuses the helpers, types, constants, and patterns the repository already had instead of writing near-duplicates, and whether it follows the `mini-me` playbook. If the skill cannot be loaded, say so and report the outcome as blocked; a review from memory does not count.
+- **Fix.** Fix every finding the review marks as a presumptive blocker or a structural problem, keeping behavior unchanged. Fix a minor finding when the fix is small and inside the diff; otherwise list it. Put each fix in the branch of the PR that owns the code, then rebase the layers above it, so every PR still holds only its own step; do not pile the fixes into a new PR on top. When a proposed remedy conflicts with the playbook, the playbook wins. A restructuring that goes beyond the brief is Luca's call: report it with the review's proposal instead of doing it. Every finding you leave unfixed needs a written reason.
+- **Prove the fixes.** The fixes are new code, so they get the same treatment as any other change: rerun the README tests and the verification run on the affected journeys to show behavior did not change, refresh the proof with `pr-evidence` on every PR whose head changed, including the rebased ones, and have the independent reviewer read the fix commits. The quality review itself runs once; do not start it again after the fixes.
+- **Then finish.** Only now run the readiness check and hand off. While a review that is due has not run, or a blocker is neither fixed nor handed to Luca as beyond the brief, the outcome cannot be "ready to merge". In the handoff, give the review's verdict, what you fixed and in which PR, what you left and why, and the path of the summary report the skill writes.
 
 ## Reserved for Luca
 

@@ -119,7 +119,7 @@ ROLE: builder (develop strictly via `/luca-t-mode`)
 GOAL: <concrete slice goal>
 CONTEXT:
 - Invoke and follow `/luca-t-mode` from your first tool call (read its `mini-me` playbook, plus `senior-frontend` if touching UI, and verify against the real artifact).
-- Independent reviews are already assigned by the Lead to `codex` / `gpt-6.2-sol` (high): the playtest, then the code-quality review. Do not start another reviewer and do not ask Luca for one.
+- Independent reviews are already assigned by the Lead to `codex` / `gpt-6.2-sol` (high): the playtest, then the code-quality review. Do not start another reviewer, do not run `/luca-t-mode`'s final code-quality review yourself, and do not ask Luca for one.
 - Spec / decisions: <summary or path to SPEC.md section>.
 - Target files to edit: <explicit list>.
 - Shared runtime constraints (if any): <ports / DB notes>.
