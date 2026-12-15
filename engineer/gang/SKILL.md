@@ -4,8 +4,9 @@ description: >-
   Orchestrate a multi-model engineering team in T3 Code using `delegate_task`:
   Fable 5.2 as lead, Opus 5.5 builders developing via `/luca-t-mode` in isolated
   worktrees, Gemini 4 Neon (high) as read-only cross-family playtester and then as
-  read-only code-quality reviewer (`$thermo-nuclear-code-quality-review`), and
-  last as copywriter. Use only when the user explicitly invokes `/gang` or asks to run
+  read-only code-quality reviewer (`$thermo-nuclear-code-quality-review`), Gemini 4
+  Hydrogen (high) running `$ce-code-review` in parallel with that review, and Gemini 4
+  Neon last as copywriter. Use only when the user explicitly invokes `/gang` or asks to run
   a task with the multi-model T3 team ("gang"). Never invoke automatically on
   small single-agent tasks.
 ---
@@ -29,9 +30,10 @@ Call `orchestrator_capabilities` once per thread before the first `delegate_task
 | **Builders** | `claudeAgent` | `claude-opus-5-5` | `effort: "high"` | `worktree` | One disjoint slice per builder, always developing via `/luca-t-mode` |
 | **Playtester** | `antigravity` | `gemini-4-neon` | `thought_level: "high"` | `shared` | Cross-family adversarial review via `$vercel-code-review`, plus edge-case testing. Strictly read-only by brief |
 | **Quality reviewer** | `antigravity` | `gemini-4-neon` | `thought_level: "high"` | `shared` | Runs after the Playtest: strict code-quality review via `$thermo-nuclear-code-quality-review`. Strictly read-only by brief |
+| **Coverage reviewer** | `antigravity` | `gemini-4-hydrogen` | `thought_level: "high"` | `shared` | Runs once, in parallel with the Quality reviewer: review of the whole change via `$ce-code-review` (bugs, security, requirements). Strictly read-only by brief |
 | **Copywriter** | `antigravity` | `gemini-4-neon` | default | `worktree` (or final branch) | Last step: `docs/`, `README.md`, `CHANGELOG.md`, and UI copy / i18n only |
 
-Use `effort: "high"` on Fable and Opus, not `xhigh` or `max`. Use `thought_level: "high"` on the Gemini 4 Neon reviewers.
+Use `effort: "high"` on Fable and Opus, not `xhigh` or `max`. Use `thought_level: "high"` on the Gemini reviewers.
 
 ## Guardrails
 
@@ -40,6 +42,7 @@ Use `effort: "high"` on Fable and Opus, not `xhigh` or `max`. Use `thought_level
 - **Permission ceiling**: A child's `runtimeMode` cannot be broader than the parent's. Omit `runtimeMode` unless Luca asks for a supervised child.
 - **Read-only is a brief rule, not a lock**: Narrow T3 modes pause for human approval rather than blocking edits. Always state `DO NOT: edit or fix anything. Report only.` in the Playtester brief.
 - **Quality reviewer uses the Playtester's model**: Always delegate the code-quality review to the same provider, model, and options as the Playtester (`antigravity` / `gemini-4-neon`, `thought_level: "high"`), so both reviews come from the cross-family reviewer. Its brief also states `DO NOT: edit or fix anything. Report only.`; the only files it may write are its report files under `/tmp/`.
+- **Coverage reviewer runs once, on Gemini 4 Hydrogen**: Delegate the `$ce-code-review` to `antigravity` / `gemini-4-hydrogen` (`thought_level: "high"`) in the same turn as the first Quality reviewer round, so the two reviews run in parallel and together cover structure, bugs, security, and requirements. Its brief also states `DO NOT: edit or fix anything. Report only.`
 - **Worktrees isolate files, not runtime state**: Parallel builders share ports and local databases; coordinate test ports/DBs in `CONTEXT` when services run.
 - **Hard limits**:
   - Max **3 review rounds** with the Playtester; if issues remain after round 3, stop and escalate to Luca.
@@ -81,11 +84,12 @@ Execute these steps in order:
    - Fix small confirmed findings yourself; delegate larger fixes to an Opus builder (`claude-opus-5-5` with `/luca-t-mode`).
    - Re-check fixes with a fresh Playtester `delegate_task`. Stop after round 3 and report unresolved items to Luca.
 
-5. **Run the code-quality review (max 3 rounds)**
+5. **Run the code-quality review (max 3 rounds) and the coverage review (once)**
    - Start only after the Playtest is closed (clean, or unresolved items already reported to Luca), so the quality review reads code whose behavior is settled.
    - Delegate a read-only review to the same model as the Playtester: `antigravity` / `gemini-4-neon` (`options: { thought_level: "high" }`, `role: "review"`), using the Quality reviewer brief below. Send the task, spec, and combined diff, not your own conclusions or the Playtester's findings, so the review stays independent.
-   - The review applies `$thermo-nuclear-code-quality-review`: structure, missed simplifications, spaghetti branching, type boundaries, files pushed past 1000 lines. Behavior must not change.
-   - Fix presumptive blockers that fit the approved spec and slice ownership: small ones yourself, larger ones through an Opus builder (`claude-opus-5-5` with `/luca-t-mode`). A restructuring that goes beyond the approved spec or file ownership is Luca's call: report it with the reviewer's proposal instead of doing it.
+   - In the same turn as the first Quality reviewer round, delegate a second read-only review to `antigravity` / `gemini-4-hydrogen` (`options: { thought_level: "high" }`, `role: "review"`), using the Coverage reviewer brief below. It applies `$ce-code-review` to the same combined diff for what the quality review does not judge: bugs, security, and whether the change meets the spec. It runs once. Wait for both reports before fixing, so the findings are handled together.
+   - The quality review applies `$thermo-nuclear-code-quality-review`: structure, missed simplifications, spaghetti branching, type boundaries, files pushed past 1000 lines. Behavior must not change.
+   - Fix presumptive blockers, and the Coverage reviewer's P0 and P1 findings you can confirm in the source, that fit the approved spec and slice ownership: small ones yourself, larger ones through an Opus builder (`claude-opus-5-5` with `/luca-t-mode`). A restructuring that goes beyond the approved spec or file ownership is Luca's call: report it with the reviewer's proposal instead of doing it.
    - After every fix, rerun the project's verification checks so the refactor is proven not to change behavior, then re-check with a fresh Quality reviewer `delegate_task` that includes the prior findings. Stop after round 3 and report unresolved items to Luca.
 
 6. **Delegate Copywriter last (when applicable)**
@@ -94,7 +98,7 @@ Execute these steps in order:
 
 7. **Hand off to Luca**
    - Confirm tests, verification on the real artifact, and PR readiness (open, unmerged, auto-merge off).
-   - Report in plain Italian (`/bro` style): slices and owners, PR link and head SHA, verification evidence, Playtester verdict and rounds used, Quality reviewer verdict, rounds used, and path of its summary report, copy changes, and remaining risks.
+   - Report in plain Italian (`/bro` style): slices and owners, PR link and head SHA, verification evidence, Playtester verdict and rounds used, Quality reviewer verdict, rounds used, and path of its summary report, Coverage reviewer verdict and what was fixed from it, copy changes, and remaining risks.
 
 ## Mandatory 7-field BRIEF format
 
@@ -102,7 +106,7 @@ Every `delegate_task` prompt must include all seven fields:
 
 ```text
 BRIEF FOR: <providerInstanceId / model>
-ROLE: <builder | playtester | quality reviewer | copywriter>
+ROLE: <builder | playtester | quality reviewer | coverage reviewer | copywriter>
 GOAL: <single concrete outcome>
 CONTEXT: <exact file paths, architectural decisions, spec or diff reference>
 DONE WHEN: <verifiable command, test, or check>
@@ -120,7 +124,7 @@ ROLE: builder (develop strictly via `/luca-t-mode`)
 GOAL: <concrete slice goal>
 CONTEXT:
 - Invoke and follow `/luca-t-mode` from your first tool call (read its `mini-me` playbook, plus `senior-frontend` if touching UI, and verify against the real artifact).
-- Independent reviews are already assigned by the Lead to `antigravity` / `gemini-4-neon` (high): the playtest, then the code-quality review. Do not start another reviewer, do not run `/luca-t-mode`'s final code-quality review yourself, and do not ask Luca for one.
+- Independent reviews are already assigned by the Lead: the playtest and then the code-quality review to `antigravity` / `gemini-4-neon` (high), and the parallel `ce-code-review` to `antigravity` / `gemini-4-hydrogen` (high). Do not start another reviewer, do not run `/luca-t-mode`'s final code-quality review or its second review yourself, and do not ask Luca for one.
 - Spec / decisions: <summary or path to SPEC.md section>.
 - Target files to edit: <explicit list>.
 - Shared runtime constraints (if any): <ports / DB notes>.
@@ -173,6 +177,27 @@ RETURN:
 - Verdict: approve, or not approved with the blockers.
 - Numbered list of findings, most severe first. For each: severity (1=presumptive blocker, 2=major, 3=minor), file:line, the problem, the proposed remedy, and whether the remedy stays inside the spec's file ownership.
 - Path of the summary report and detail files.
+```
+
+### Coverage reviewer (`antigravity` / `gemini-4-hydrogen`, `thought_level: "high"`)
+
+Delegated in the same turn as the first Quality reviewer round.
+
+```text
+BRIEF FOR: antigravity / gemini-4-hydrogen (thought_level: high)
+ROLE: coverage reviewer (read-only)
+GOAL: Review the whole change with `$ce-code-review` and find the bugs, security problems, and missed requirements worth fixing before merge.
+CONTEXT:
+- Invoke and follow `$ce-code-review` from your first step with `depth:full base:<integration-branch>` (installed in `~/.agents/skills/`). If you cannot load it, stop and say so instead of reviewing from memory.
+- Task & acceptance test: <summary>.
+- Spec: <summary or path to SPEC.md>.
+- Branch to inspect: <branch holding the combined diff>.
+DONE WHEN: The skill has run to its final report on the complete diff.
+DO NOT: Edit, fix, commit, or write any code in the repository, and do not pass an option that applies fixes. The only files you may write are the skill's own run files.
+RETURN:
+- The skill's verdict.
+- Its findings, most severe first. For each: severity (P0-P3), file:line, the problem, and the proposed fix.
+- Path of the skill's run directory.
 ```
 
 ### Copywriter (`antigravity` / `gemini-4-neon`)
