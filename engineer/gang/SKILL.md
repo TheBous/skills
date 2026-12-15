@@ -3,9 +3,9 @@ name: gang
 description: >-
   Orchestrate a multi-model engineering team in T3 Code using `delegate_task`:
   Fable 5.2 as lead, Opus 5.5 builders developing via `/luca-t-mode` in isolated
-  worktrees, GPT-6.2 Sol (high) as read-only cross-family playtester and then as
+  worktrees, Gemini 4 Neon (high) as read-only cross-family playtester and then as
   read-only code-quality reviewer (`$thermo-nuclear-code-quality-review`), and
-  Gemini 4 Neon as copywriter. Use only when the user explicitly invokes `/gang` or asks to run
+  last as copywriter. Use only when the user explicitly invokes `/gang` or asks to run
   a task with the multi-model T3 team ("gang"). Never invoke automatically on
   small single-agent tasks.
 ---
@@ -27,11 +27,11 @@ Call `orchestrator_capabilities` once per thread before the first `delegate_task
 | --- | --- | --- | --- | --- | --- |
 | **Lead** | Current thread (ideally `claudeAgent`) | `claude-fable-5-2` | `effort: "high"` | Main / lead branch | Read repo, write spec, wait for Luca's approval, split disjoint slices, take hardest slice if appropriate, coordinate review & copy, hand off ready PR |
 | **Builders** | `claudeAgent` | `claude-opus-5-5` | `effort: "high"` | `worktree` | One disjoint slice per builder, always developing via `/luca-t-mode` |
-| **Playtester** | `codex` | `gpt-6.2-sol` | `reasoningEffort: "high"` | `shared` | Cross-family adversarial review and edge-case testing. Strictly read-only by brief |
-| **Quality reviewer** | `codex` | `gpt-6.2-sol` | `reasoningEffort: "high"` | `shared` | Runs after the Playtest: strict code-quality review via `$thermo-nuclear-code-quality-review`. Strictly read-only by brief |
+| **Playtester** | `antigravity` | `gemini-4-neon` | `thought_level: "high"` | `shared` | Cross-family adversarial review and edge-case testing. Strictly read-only by brief |
+| **Quality reviewer** | `antigravity` | `gemini-4-neon` | `thought_level: "high"` | `shared` | Runs after the Playtest: strict code-quality review via `$thermo-nuclear-code-quality-review`. Strictly read-only by brief |
 | **Copywriter** | `antigravity` | `gemini-4-neon` | default | `worktree` (or final branch) | Last step: `docs/`, `README.md`, `CHANGELOG.md`, and UI copy / i18n only |
 
-Use `effort: "high"` on Fable and Opus, not `xhigh` or `max`. Never use Astra (`gpt-6.2-astra` or any Astra variant); always use `codex` / `gpt-6.2-sol` with `reasoningEffort: "high"`.
+Use `effort: "high"` on Fable and Opus, not `xhigh` or `max`. Use `thought_level: "high"` on the Gemini 4 Neon reviewers.
 
 ## Guardrails
 
@@ -39,7 +39,7 @@ Use `effort: "high"` on Fable and Opus, not `xhigh` or `max`. Never use Astra (`
 - **Builders always use `/luca-t-mode`**: Every Builder brief must instruct the builder to invoke and follow `/luca-t-mode` (the `mini-me` playbook as code rules, `senior-frontend` if UI, small clean commits, and real verification), while respecting the slice boundaries and stopping without merging or watching PRs. When the Lead writes code itself (hardest slice or small fixes), apply `/luca-t-mode` code and verification rules too.
 - **Permission ceiling**: A child's `runtimeMode` cannot be broader than the parent's. Omit `runtimeMode` unless Luca asks for a supervised child.
 - **Read-only is a brief rule, not a lock**: Narrow T3 modes pause for human approval rather than blocking edits. Always state `DO NOT: edit or fix anything. Report only.` in the Playtester brief.
-- **Quality reviewer uses the Playtester's model**: Always delegate the code-quality review to the same provider, model, and options as the Playtester (`codex` / `gpt-6.2-sol`, `reasoningEffort: "high"`), so both reviews come from the cross-family reviewer. Its brief also states `DO NOT: edit or fix anything. Report only.`; the only files it may write are its report files under `/tmp/`.
+- **Quality reviewer uses the Playtester's model**: Always delegate the code-quality review to the same provider, model, and options as the Playtester (`antigravity` / `gemini-4-neon`, `thought_level: "high"`), so both reviews come from the cross-family reviewer. Its brief also states `DO NOT: edit or fix anything. Report only.`; the only files it may write are its report files under `/tmp/`.
 - **Worktrees isolate files, not runtime state**: Parallel builders share ports and local databases; coordinate test ports/DBs in `CONTEXT` when services run.
 - **Hard limits**:
   - Max **3 review rounds** with the Playtester; if issues remain after round 3, stop and escalate to Luca.
@@ -76,13 +76,13 @@ Execute these steps in order:
 
 4. **Integrate and run cross-family Playtest (max 3 rounds)**
    - Combine the builder worktrees onto the integration branch (or verify each stack layer in order) and run the project's verification checks.
-   - Delegate a read-only review to `codex` / `gpt-6.2-sol` (`options: { reasoningEffort: "high" }`, `role: "review"`) with the task, spec, and combined diff. Do **not** include your own conclusions so Sol evaluates independently.
+   - Delegate a read-only review to `antigravity` / `gemini-4-neon` (`options: { thought_level: "high" }`, `role: "review"`) with the task, spec, and combined diff. Do **not** include your own conclusions so the reviewer evaluates independently.
    - Fix small confirmed findings yourself; delegate larger fixes to an Opus builder (`claude-opus-5-5` with `/luca-t-mode`).
    - Re-check fixes with a fresh Playtester `delegate_task`. Stop after round 3 and report unresolved items to Luca.
 
 5. **Run the code-quality review (max 3 rounds)**
    - Start only after the Playtest is closed (clean, or unresolved items already reported to Luca), so the quality review reads code whose behavior is settled.
-   - Delegate a read-only review to the same model as the Playtester: `codex` / `gpt-6.2-sol` (`options: { reasoningEffort: "high" }`, `role: "review"`), using the Quality reviewer brief below. Send the task, spec, and combined diff, not your own conclusions or the Playtester's findings, so the review stays independent.
+   - Delegate a read-only review to the same model as the Playtester: `antigravity` / `gemini-4-neon` (`options: { thought_level: "high" }`, `role: "review"`), using the Quality reviewer brief below. Send the task, spec, and combined diff, not your own conclusions or the Playtester's findings, so the review stays independent.
    - The review applies `$thermo-nuclear-code-quality-review`: structure, missed simplifications, spaghetti branching, type boundaries, files pushed past 1000 lines. Behavior must not change.
    - Fix presumptive blockers that fit the approved spec and slice ownership: small ones yourself, larger ones through an Opus builder (`claude-opus-5-5` with `/luca-t-mode`). A restructuring that goes beyond the approved spec or file ownership is Luca's call: report it with the reviewer's proposal instead of doing it.
    - After every fix, rerun the project's verification checks so the refactor is proven not to change behavior, then re-check with a fresh Quality reviewer `delegate_task` that includes the prior findings. Stop after round 3 and report unresolved items to Luca.
@@ -119,7 +119,7 @@ ROLE: builder (develop strictly via `/luca-t-mode`)
 GOAL: <concrete slice goal>
 CONTEXT:
 - Invoke and follow `/luca-t-mode` from your first tool call (read its `mini-me` playbook, plus `senior-frontend` if touching UI, and verify against the real artifact).
-- Independent reviews are already assigned by the Lead to `codex` / `gpt-6.2-sol` (high): the playtest, then the code-quality review. Do not start another reviewer, do not run `/luca-t-mode`'s final code-quality review yourself, and do not ask Luca for one.
+- Independent reviews are already assigned by the Lead to `antigravity` / `gemini-4-neon` (high): the playtest, then the code-quality review. Do not start another reviewer, do not run `/luca-t-mode`'s final code-quality review yourself, and do not ask Luca for one.
 - Spec / decisions: <summary or path to SPEC.md section>.
 - Target files to edit: <explicit list>.
 - Shared runtime constraints (if any): <ports / DB notes>.
@@ -135,10 +135,10 @@ RETURN:
 - Open doubts or risks
 ```
 
-### Playtester (`codex` / `gpt-6.2-sol`, `reasoningEffort: "high"`)
+### Playtester (`antigravity` / `gemini-4-neon`, `thought_level: "high"`)
 
 ```text
-BRIEF FOR: codex / gpt-6.2-sol (reasoningEffort: high)
+BRIEF FOR: antigravity / gemini-4-neon (thought_level: high)
 ROLE: playtester (read-only)
 GOAL: Break this change and find real bugs or regressions a user would hit.
 CONTEXT:
@@ -151,12 +151,12 @@ DO NOT: Edit, fix, commit, or write any code. Report only.
 RETURN: Numbered list of findings. For each: severity (1=blocker, 2=major, 3=minor), repro steps, expected behavior, actual behavior, and file:line reference. If clean, state explicitly what you checked and found passing.
 ```
 
-### Quality reviewer (`codex` / `gpt-6.2-sol`, `reasoningEffort: "high"`)
+### Quality reviewer (`antigravity` / `gemini-4-neon`, `thought_level: "high"`)
 
 Same provider, model, and options as the Playtester.
 
 ```text
-BRIEF FOR: codex / gpt-6.2-sol (reasoningEffort: high)
+BRIEF FOR: antigravity / gemini-4-neon (thought_level: high)
 ROLE: quality reviewer (read-only)
 GOAL: Run a strict code-quality review of this change with `$thermo-nuclear-code-quality-review` and find the structural problems worth fixing before merge.
 CONTEXT:
