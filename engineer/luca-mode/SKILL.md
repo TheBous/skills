@@ -83,6 +83,7 @@ Whenever your work adds or reinforces a rule, put it at the highest level that c
 - Add new user-facing features to the skill's `features/` map and update affected journeys and proof criteria when behavior changes. Use `pstack:maintain-verification-skill` for periodic reconciliation of the wider map with the app, not as a prerequisite for every change.
 - Review PRs read-only with `gh pr diff` or in a separate worktree. Do not check out a branch in Luca's working copy.
 - An agent from a different model family than the author must do the independent review.
+- The independent reviewer must follow the `vercel-code-review` skill, so every review looks for the same things and reports them the same way: bugs first, then security, fit with the codebase, and obvious performance problems. In the reviewer's brief, tell it to load `vercel-code-review` from its first step with the PR number or URL as the target, give it the task and its acceptance criteria, and leave out your own conclusions so it judges the diff on its own. If the reviewer cannot load the skill, it says so and stops. Do not accept a review from memory.
 
 ## Reserved for Luca
 

@@ -5,11 +5,11 @@ Reusable skills for projects.
 ## Engineer
 
 - `engineer/decision-map/` — Manual audit (`/decision-map` only) of the current plan: list every code and business-logic decision, cite its source, and isolate what the model assumed without Luca or the spec asking for it.
-- `engineer/gang/` — Multi-model T3 Code team orchestration (`/gang` only): Fable 5.2 leads and writes the spec, Opus 5.5 builders develop slices via `/luca-t-mode` in isolated worktrees, Gemini 4 Neon (`high`) runs read-only cross-family review (max 3 rounds) and then updates docs and UI copy.
+- `engineer/gang/` — Multi-model T3 Code team orchestration (`/gang` only): Fable 5.2 leads and writes the spec, Opus 5.5 builders develop slices via `/luca-t-mode` in isolated worktrees, Gemini 4 Neon (`high`) runs read-only cross-family review with `vercel-code-review` (max 3 rounds) and then updates docs and UI copy.
 - `engineer/luca-mode/` — Luca's general workflow for any project. It layers his working style on `poteto-mode` and follows the project's own instructions and rules.
 - `engineer/luca-mode/evals/evals.json` — scenarios covering different project stacks and Luca's workflow boundaries.
 - `engineer/luca-mode/evals/check_luca_mode.py` — runs real prompts through `claude -p` in a throwaway copy of the fixture, then checks what luca-mode actually did, from the tool calls and the final text. It covers which skills load (`poteto-mode`, `sharpen`, `in-your-own-words`, frontend only for UI tasks), the `mini-me` playbook read before the first code file, one short question or none, the playbook steps copied into the todo list, reuse of existing code, and the plain restart after "non ho capito". Cases live in `behavior-cases.json`. It loads the installed copy at `~/.agents/skills/luca-mode`, so copy the repo `SKILL.md` there before running.
-- `engineer/luca-t-mode/` — Luca's delivery workflow (`/luca-t-mode`): `full-stop` to a PR ready for his merge, the `playbook/mini-me.md` rules as code rules, `senior-frontend` for UI, small PRs in logical order, and proof on the running app with the proof level named, screenshots shown in the reply and the proof attached to the PR through `ops/pr-evidence`. Before the handoff it runs `thermo-nuclear-code-quality-review` once on the whole stack and fixes what it finds.
+- `engineer/luca-t-mode/` — Luca's delivery workflow (`/luca-t-mode`): `full-stop` to a PR ready for his merge, the `playbook/mini-me.md` rules as code rules, `senior-frontend` for UI, small PRs in logical order, and proof on the running app with the proof level named, screenshots shown in the reply and the proof attached to the PR through `ops/pr-evidence`. A model from another family reviews each PR with `vercel-code-review`. Before the handoff it runs `thermo-nuclear-code-quality-review` once on the whole stack and fixes what it finds.
 
 ## Playbook
 
@@ -35,7 +35,7 @@ Un solo tavolo per far lavorare più modelli insieme senza fare copia-incolla tr
 | --- | --- | --- |
 | **Capo** | Claude · Fable 5.2 (`high`) | Legge il progetto, scrive il piano, aspetta il tuo ok, spezza il lavoro in fette che non si pestano i piedi, guida il giro fino alla PR |
 | **Sviluppatori** | Claude · Opus 5.5 (`high`) | Una fetta a testa in cartella separata (*worktree*), sviluppando sempre con `/luca-t-mode` |
-| **Chi prova a rompere** | Antigravity · Gemini 4 Neon (`high`) | Controlla il lavoro finito da un'altra azienda (solo lettura, non modifica nulla), poi ne rivede la qualità del codice |
+| **Chi prova a rompere** | Antigravity · Gemini 4 Neon (`high`) | Controlla il lavoro finito da un'altra azienda con `vercel-code-review` (solo lettura, non modifica nulla), poi ne rivede la qualità del codice |
 | **Chi scrive i testi** | Antigravity · Gemini 4 Neon | Entra per ultimo solo su `docs/`, `README.md`, `CHANGELOG.md` e testi UI |
 
 ### 2. Impostazioni del tavolo (`Settings → Threads`)
@@ -55,7 +55,7 @@ Un solo tavolo per far lavorare più modelli insieme senza fare copia-incolla tr
 1. Apri una chat su **Claude · Fable 5.2 (`high`)** (`Cmd/Ctrl + K`).
 2. Scrivi `/gang` seguito da **cosa costruire** e **come verificare che funziona**.
 3. Aspetta il piano del Capo e dai l'**ok** (prima non tocca codice).
-4. Il Capo lancia gli sviluppatori Opus in parallelo (ognuno con `/luca-t-mode`), poi manda il diff a **Gemini 4 Neon (`high`)** per il controllo incrociato (massimo **3 giri**, poi decide Luca), e infine chiama **Gemini 4 Neon** per testi e docs.
+4. Il Capo lancia gli sviluppatori Opus in parallelo (ognuno con `/luca-t-mode`), poi manda il diff a **Gemini 4 Neon (`high`)** per il controllo incrociato con `vercel-code-review` (massimo **3 giri**, poi decide Luca), e infine chiama **Gemini 4 Neon** per testi e docs.
 5. **Comandi utili mentre la squadra lavora**:
    - **Pannello `Agents`**: mostra ogni chat figlia a fianco del Capo; se fermi il Capo si fermano tutti i figli; le richieste di conferma dei figli passano dal Capo.
    - **`@modello`** nel messaggio: indica al Capo quale modello delegare senza cambiare quello della chat corrente.

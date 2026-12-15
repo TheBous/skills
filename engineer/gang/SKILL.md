@@ -27,7 +27,7 @@ Call `orchestrator_capabilities` once per thread before the first `delegate_task
 | --- | --- | --- | --- | --- | --- |
 | **Lead** | Current thread (ideally `claudeAgent`) | `claude-fable-5-2` | `effort: "high"` | Main / lead branch | Read repo, write spec, wait for Luca's approval, split disjoint slices, take hardest slice if appropriate, coordinate review & copy, hand off ready PR |
 | **Builders** | `claudeAgent` | `claude-opus-5-5` | `effort: "high"` | `worktree` | One disjoint slice per builder, always developing via `/luca-t-mode` |
-| **Playtester** | `antigravity` | `gemini-4-neon` | `thought_level: "high"` | `shared` | Cross-family adversarial review and edge-case testing. Strictly read-only by brief |
+| **Playtester** | `antigravity` | `gemini-4-neon` | `thought_level: "high"` | `shared` | Cross-family adversarial review via `$vercel-code-review`, plus edge-case testing. Strictly read-only by brief |
 | **Quality reviewer** | `antigravity` | `gemini-4-neon` | `thought_level: "high"` | `shared` | Runs after the Playtest: strict code-quality review via `$thermo-nuclear-code-quality-review`. Strictly read-only by brief |
 | **Copywriter** | `antigravity` | `gemini-4-neon` | default | `worktree` (or final branch) | Last step: `docs/`, `README.md`, `CHANGELOG.md`, and UI copy / i18n only |
 
@@ -77,6 +77,7 @@ Execute these steps in order:
 4. **Integrate and run cross-family Playtest (max 3 rounds)**
    - Combine the builder worktrees onto the integration branch (or verify each stack layer in order) and run the project's verification checks.
    - Delegate a read-only review to `antigravity` / `gemini-4-neon` (`options: { thought_level: "high" }`, `role: "review"`) with the task, spec, and combined diff. Do **not** include your own conclusions so the reviewer evaluates independently.
+   - The review applies `$vercel-code-review`: bugs first, then security, fit with the codebase, and obvious performance problems. The edge cases listed in the Playtester brief come on top of it.
    - Fix small confirmed findings yourself; delegate larger fixes to an Opus builder (`claude-opus-5-5` with `/luca-t-mode`).
    - Re-check fixes with a fresh Playtester `delegate_task`. Stop after round 3 and report unresolved items to Luca.
 
@@ -142,11 +143,12 @@ BRIEF FOR: antigravity / gemini-4-neon (thought_level: high)
 ROLE: playtester (read-only)
 GOAL: Break this change and find real bugs or regressions a user would hit.
 CONTEXT:
+- Invoke and follow `$vercel-code-review` on the diff below from your first step (installed in `~/.agents/skills/`). If you cannot load it, stop and say so instead of reviewing from memory.
 - Task & acceptance test: <summary>.
 - Spec: <summary or path to SPEC.md>.
 - Diff / branch to inspect: <diff or branch/commit range>.
 - Prior round findings (rounds 2-3 only): <list>.
-DONE WHEN: You have checked the diff and tested edge cases relevant to the change: empty input, huge input, concurrent actions / two tabs, slow or failed network, unicode (e.g. "Piña"), expired auth, missing permissions, and domain invariants.
+DONE WHEN: You have reviewed the diff with the skill and tested edge cases relevant to the change: empty input, huge input, concurrent actions / two tabs, slow or failed network, unicode (e.g. "Piña"), expired auth, missing permissions, and domain invariants.
 DO NOT: Edit, fix, commit, or write any code. Report only.
 RETURN: Numbered list of findings. For each: severity (1=blocker, 2=major, 3=minor), repro steps, expected behavior, actual behavior, and file:line reference. If clean, state explicitly what you checked and found passing.
 ```
