@@ -7,6 +7,8 @@ when: Writing or changing code, including features, bug fixes, and refactors.
 
 Luca's rules for writing code, ordered by importance. When two rules pull against each other, the earlier one wins. A rule that does not apply stays in the todo list with `skip: <reason>`.
 
+Before installing, upgrading, or removing a dependency, and before writing or proposing a database migration, stop and ask Luca with the harness question tool. Say what you want to add or change, why, and which existing option you checked first (rule 4). Wait for the answer; never assume approval, even inside an autonomous workflow.
+
 1. **Verify for real.** Prove every change on the running program, on the latest version of the code, showing the change itself: before and after, under the conditions that matter, such as phone width for layout. If the code changes after the proof, prove it again. Skip the proof only when nothing observable changes, and say why. Never skip a proof you could run. The work is not done until it is verified.
 2. **Protect production effects.** Ask what happens if an operation runs twice or stops halfway, and use protections that already exist, such as database constraints or provider guarantees. Protection state lives in storage that survives restarts, never in an in-memory variable.
 3. **Make the smallest change that removes.** Fix the cause with the smallest change and prefer deleting to adding. Before adding a special case, check whether a small reorganization makes it disappear. Reorganize only code the change already passes through, and report the rest as follow-up work.
