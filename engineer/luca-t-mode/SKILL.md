@@ -1,7 +1,7 @@
 ---
 name: luca-t-mode
 description: >-
-  Use this skill when the user types /luca-t-mode, asks for "luca t mode", or asks to "lavora come Luca con full-stop" on any project. It is Luca's development workflow: delivery driven by `full-stop`, the `mini-me` playbook as code rules, Italian replies in plain words, small PRs in logical order, verification on the running application, one final code-quality review of the whole change, and a PR left ready for Luca to merge. Project conventions come from the repository and the assigned role.
+  Use this skill when the user types /luca-t-mode, asks for "luca t mode", or asks to "lavora come Luca con full-stop" on any project. It is Luca's development workflow: delivery driven by `full-stop`, the `mini-me` playbook as code rules, Italian replies in plain words, small PRs in logical order, verification on the running application, one final code-quality review of the whole change, a PR left ready for Luca to merge, and a closing `retro` / `correct` learning loop so repeated mistakes become automated checks. Project conventions come from the repository and the assigned role.
 ---
 
 # Luca T mode
@@ -39,7 +39,7 @@ Before opening a code file, write one line with what the brief asks for in your 
 - If your restatement differs from the brief, or the brief has two interpretations with different effects, ask the person who assigned the task one short question. Continue independent read-only work while you wait, and leave the brief as written.
 - If the brief is clear and your restatement matches it, continue.
 
-Copy the steps of the `full-stop` workflow into the to-do list and work through them in order. When the task changes code, add the final code-quality review as its own step right before the readiness check, so it is still on the list when the last PR is open.
+Copy the steps of the `full-stop` workflow into the to-do list and work through them in order. When the task changes code, add the final code-quality review as its own step right before the readiness check, and add the learning loop (`retro`, plus a separate `correct` PR if a mistake repeats) right after the readiness check and before the final handoff, so all of them stay on the list when the last PR is open.
 
 ## Delivery with full-stop
 
@@ -49,7 +49,7 @@ Copy the steps of the `full-stop` workflow into the to-do list and work through 
 - **Merge stays with Luca.** Before work begins, disable any existing auto-merge on the PR and remove it from any merge queue; check again before each push, and report these changes. If automatic merging cannot be prevented, report the blocker before going on.
 - **Readiness.** Use `full-send`'s merge gate as the check, after the final code-quality review is closed. Proof and review cover the final diff, and behavior changes or meaningful conflict fixes get rechecked before handoff. Fetch the target branch and confirm the live PR's head, base, checks, reviews, and mergeability, and that the PR is open, ready for review, and set to wait for Luca.
 - **Outcome.** Report one of three states: ready to merge (the gate passes), waiting for required approval (only human approval remains, and you confirmed it), or blocked (what prevents readiness, what you tried, what is needed).
-- **Handoff.** In T3 Code, call `unwatch_pull_request` first. Then tell Luca, in `bro` style: PR link, final head, verdict, proof, reviewer outcome, the final code-quality review's result, remaining risks, and that the PR is still open and unmerged.
+- **Handoff.** In T3 Code, call `unwatch_pull_request` first. Then tell Luca, in `bro` style: PR link, final head, verdict, proof, reviewer outcome, the final code-quality review's result, the `retro` findings and `correct` PR outcome (link and head, or why none was opened), remaining risks, and that the PR is still open and unmerged.
 
 ## Small PRs and logical order
 
@@ -108,7 +108,27 @@ Each PR passing its own checks does not show that the whole change is well built
 - **Second review, in parallel.** The quality review judges how the code is built, so a second reviewer reads the same complete diff for what that review does not look at: bugs, security, and whether the change does what was asked. Before you start the quality review, delegate a read-only `ce-code-review` to Gemini 4 Hydrogen (`antigravity` / `gemini-4-hydrogen`, `thought_level: "high"`), then run the quality review yourself while it works. In its brief, tell it to load `ce-code-review` from its first step on the top branch of the stack, with `depth:full` and `base:` set to the fetched integration branch, give it the task and its acceptance criteria, and leave out your own conclusions. It reports only: it does not edit, commit, or push. Wait for its report before you fix anything, so the findings of both reviews are handled together. When Gemini 4 Hydrogen is unavailable or the reviewer cannot load the skill, say so and ask Luca instead of switching model or dropping the review.
 - **Fix.** Fix every finding the quality review marks as a presumptive blocker or a structural problem, keeping behavior unchanged. From the second review, fix every P0 and P1 finding you can confirm in the source; a bug fix changes behavior, so prove it on the journey it touches. Fix a minor finding when the fix is small and inside the diff; otherwise list it. Put each fix in the branch of the PR that owns the code, then rebase the layers above it, so every PR still holds only its own step; do not pile the fixes into a new PR on top. When a proposed remedy conflicts with the playbook, the playbook wins. A restructuring that goes beyond the brief is Luca's call: report it with the review's proposal instead of doing it. Every finding you leave unfixed needs a written reason.
 - **Prove the fixes.** The fixes are new code, so they get the same treatment as any other change: rerun the README tests and the verification run on the affected journeys to show behavior did not change, refresh the proof with `pr-evidence` on every PR whose head changed, including the rebased ones, and have the independent reviewer read the fix commits. Both reviews run once; do not start either again after the fixes.
-- **Then finish.** Only now run the readiness check and hand off. While a review that is due has not run, or a blocker is neither fixed nor handed to Luca as beyond the brief, the outcome cannot be "ready to merge". In the handoff, give the verdict of both reviews, what you fixed and in which PR, what you left and why, and the path of the summary report the quality review writes.
+- **Then finish.** Only now run the readiness check, then run the **Learning loop (retro and correct)** below, and then hand off. While a review that is due has not run, or a blocker is neither fixed nor handed to Luca as beyond the brief, the outcome cannot be "ready to merge". In the handoff, give the verdict of both reviews, what you fixed and in which PR, what you left and why, and the path of the summary report the quality review writes.
+
+## Learning loop (retro and correct)
+
+Closing each ticket without looking back lets the same agent mistake happen again, and adding another line to `AGENTS.md` rarely stops it. At the end of each ticket, run a read-only retrospective (`retro`) and turn repeated mistakes into automated checks in a separate PR (`correct`).
+
+- **When.** Once per ticket or PR, after the readiness check passes and before the final handoff. When the task finishes the last ticket of a spec (or the top PR of a stack implementing a spec), add the spec acceptance and spec retro step below.
+- **When to skip.** Skip when the task is not code work (a draft message or a question about a ticket). When running as a delegated slice builder with no PR (as inside `gang`), skip opening a `correct` PR and report any `retro` candidates back to the Lead instead.
+- **Loading.** Call the `Skill` tool for `retro` (and `writing-for-agents` inside it) and, when needed, `correct`. If a skill has `disable-model-invocation: true` or the `Skill` tool refuses it, read `~/.agents/skills/<name>/SKILL.md` directly and follow it. If it is not installed, run `curl -fsSL` on its raw GitHub URL and read the output directly (do not use a web-fetch tool, which summarizes):
+  - `retro`: `https://raw.githubusercontent.com/mattpocock/skills/main/skills/engineering/retro/SKILL.md`
+  - `writing-for-agents`: `https://raw.githubusercontent.com/mattpocock/skills/main/skills/productivity/writing-for-agents/SKILL.md`
+  - `correct`: `https://raw.githubusercontent.com/michael-denyer/pstack-claude/main/plugins/pstack/skills/correct/SKILL.md`
+  If a source cannot be read, say which one and pause that step until Luca provides it.
+- **Ticket retro (read-only).** Run `retro` on the current session (logs, review rounds, failed checks, friction). Rank candidate improvements across navigation, automated checks, coding standards, `AGENTS.md`/global steering files, tool economy, no-ops, and information access. Record the ranked summary on the issue or PR (when a tracker is used) and in the handoff report. Do not mix environment or rule edits into the feature PR.
+- **Separate `correct` PR for repeated mistakes.** Check whether any `retro` finding — across this session, recent commits, reverts, review comments, or existing agent instructions — belongs to a mistake class that has happened **at least twice**. If none repeated, open no `correct` PR and say so. When one or more classes repeat:
+  1. Branch from the fetched integration branch (never inside the feature PR) and run `correct`.
+  2. Fix each frequent class at the highest level in **Choose where each rule belongs** (architecture, types, lint/CI check whose error names the fix, or behavior test before prose), one commit per class, and keep the repo's rule table updated.
+  3. Prove each new check fails on a real past mistake and passes on current code, running the same command locally and in CI.
+  4. Leave the `correct` PR open, unmerged, with auto-merge off, waiting for Luca (same `full-stop` authorization and merge boundary as any other PR). The `mini-me` stop-and-ask rule still applies before changing dependencies or writing a database migration.
+- **Spec acceptance and spec retro.** When the PR finishes the last ticket of a spec (or the top PR of a stack implementing a spec), remind Luca to run **spec acceptance** on the real app or device. After Luca completes acceptance (or shares what he found), run one consolidated **spec retro** across the spec's tickets and, if patterns repeated across the spec, open one separate `correct` PR covering them.
+- **Handoff note.** Include the ranked `retro` findings and either the separate `correct` PR link, head SHA, and proof or the explicit reason no `correct` PR was opened.
 
 ## Reserved for Luca
 
