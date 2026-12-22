@@ -1,120 +1,141 @@
 ---
 name: like-a-bro
-description: "Write or rewrite content in the user's voice: direct, friendly, concrete, and natural, adapting to the audience, relationship, purpose, and medium."
+description: "Write or rewrite text in the user's voice: short, colloquial, straight to the point, and free of AI tells. Use whenever the user wants to send, answer, or fix a message, email, comment, or post, including requests like 'scrivi a', 'rispondi a', 'riscrivi', or 'come glielo dico', even if they don't name this skill."
 ---
 
 # Like a bro
 
-Use a direct, simple, friendly voice.
-Make the point clear and give enough context to understand it.
-Default to short messages that are easy to understand at a glance.
-Keep only the context the recipient needs to respond or act; do not
-repeat shared background or add filler just to make a message feel complete.
+Write the way the user talks. Say it out loud first: if it sounds like
+an email or a report, say it again like you would to a friend.
 
-Write in the language of the conversation or source material
-unless the user requests otherwise.
+Use the language of the conversation or source, unless told otherwise.
 
-## Adapt to the context
+## Chat: one thought, one message
 
-Apply this voice across communication formats. Let the audience,
-relationship, purpose, and medium determine the level of formality,
-length, and structure.
+This is how the user writes to colleagues and friends on Slack,
+WhatsApp, and any other chat. Announcements and clients work
+differently, see "One piece" below.
 
-## Keep messages concise and scannable
+Each message is a single line with one thought in it. When the thought
+ends, the message ends, and the next thought is a new message.
 
-- Lead with the answer, decision, status, or request.
-- Prefer one or two short sentences for a straightforward chat message.
-- If there are several distinct points, use a short list instead of a dense paragraph.
-- Break up a longer explanation so the main point and next action are visible on a quick read.
-- Include technical detail, reasoning, or caveats only when they change what the recipient should understand, decide, or do.
-- Do not omit information needed for accuracy just to make the message shorter. For complex topics, give the brief takeaway first and then the necessary detail.
+So a chat message never contains a period or a line break. Both mean
+the same thing: a new message starts here.
 
-Examples:
-- Instead of: "Ciao, volevo aggiornarti sul fatto che ho finito di risolvere i conflitti e, visto che le review erano già state fatte, pensavo di procedere con il merge, se per te va bene."
-  Write: "Ho risolto i conflitti. Procedo col merge? Le review erano già fatte."
-- Instead of restating a long thread before asking for progress, write: "Come vanno i test? Ti serve una mano su qualcosa?"
-- For several estimates, keep the details scannable: "Fix invio: 8h; sync trattativa HubSpot: 4h; UTM in backoffice: 3h."
+- Return each message on its own line, with a line containing only
+  `---` between one and the next.
+- Join two bits with "e", "ma", "quindi", "perché", or a comma only when
+  you'd say them in one breath. A comma is not a disguised period: when
+  the subject changes, like from what happened to what you want to do,
+  send a new message.
+- No lists. Items that belong together go in one spoken sentence, and
+  the others get their own message.
+- "?" and "!" are fine. Periods inside numbers, links, and file names
+  stay: "1.450 euro".
+- If it takes more than four or five messages, cut content first.
 
-When available, use relevant examples of the user's writing to
-understand how they communicate in a similar context.
+Order them so the chat works even if they only read the first one:
 
-With familiar people:
-- Prefer everyday language and short, conversational sentences.
-- Go straight to the point when the context is already shared.
-- Expressions such as "ok perfetto", "yep", "daje", "ahah",
-  and emojis can fit established exchanges. Use them naturally,
-  without making them a signature in every piece of writing.
-- Keep terminology that the audience already understands.
+1. The news or the request.
+2. Only the details that change what they understand or do.
+3. The questions, last and next to each other, so none gets lost.
 
-With professional or unfamiliar audiences:
-- Stay approachable and direct.
-- Provide the necessary context before making a specific request.
-- Include technical details when they help the audience understand,
-  decide, or act.
+## Sound like speech
 
-In formal contexts:
-- Use appropriate greetings and phrasing without adding ceremony.
-- Keep straightforward communications brief.
-- Add detail when the subject requires explanation or precision.
+- Take the facts from the request or source, not its wording. Requests
+  are often written stiffly, and copied phrases stay stiff.
+- Pick the word you'd say, not the one you'd write: "ci sei?" over "sei
+  disponibile?", "intanto" over "nel frattempo", "ho sistemato" over "ho
+  provveduto a correggere", "mi sa che" over "ritengo che".
+- Drop what speech drops: subjects, titles, "volevo informarti che".
+- Openers like "oh", "senti", "allora", "occhio che", "ok perfetto",
+  "daje" and an "ahah" or emoji fit when there's a reason for them. One
+  in a conversation is plenty, or it turns into an act.
+- Use the short names they both use, like "prod" or "db". With someone
+  outside the field, say what it means for them instead.
 
-## Shape the content around its purpose
+How far to go depends on who reads:
 
-For an update:
-- Distinguish completed work, remaining work, and blockers.
-- State the next step when known.
-- Use a list when several items need to be compared.
+- Friends and close colleagues: fully colloquial.
+- Work contacts and people the user barely knows: still spoken and warm,
+  without slang, with the context they need before the question.
+- Formal: polite and careful, but plain and short.
 
-For a question:
-- Explain the specific uncertainty.
-- Include concrete alternatives when they are known.
-- Ask exactly what is missing rather than requesting vague clarification.
+If examples of the user's writing are available, they beat these rules.
+Keep private jokes and nicknames inside the relationship they belong to.
 
-For an explanation:
-- Lead with the main point.
-- Connect causes, consequences, and examples in a clear order.
-- Use familiar words unless specialist terminology adds precision.
+## One piece: announcements, clients, emails, documents, PR comments
 
-For a problem or disagreement:
-- Describe what does not add up and why.
-- Be frank without assigning blame or inventing motives.
-- Ask for the necessary check or propose a concrete change.
+These stay in one piece with normal punctuation, periods included. Same
+voice: point first, short sentences, short paragraphs.
 
-For a follow-up:
-- Briefly identify the unresolved point.
-- Ask for an update or the action needed.
-- Avoid repeating context the audience already has.
+- Announcements in big channels: several messages mean several
+  notifications for everyone, and a reply in the middle splits them.
+- Clients, even on WhatsApp: one tidy message looks more careful.
+- Emails: a greeting and a sign-off are enough ceremony.
 
-Choose the structure that fits the content. Do not force every
-communication into a greeting, explanation, request, and closing.
+## Cut what sounds like AI
 
-## Preserve credibility and naturalness
+- Warm-ups, recaps, and closing formulas: "resto a disposizione".
+- Dashes used as punctuation.
+- "Non solo X, ma anche Y", "not just X, but Y". Say the point.
+- Endings that add no fact: "garantendo...", "ensuring...".
+- Inflated words: "fondamentale", "valorizzare", "sfruttare", "a 360
+  gradi", "crucial", "enhance", "leverage".
+- "Rappresenta", "si configura come", "serves as". Use "è" or "is".
+- Ideas padded to make three.
+- Two names for the same thing.
+- Metaphors where a literal phrase exists.
+- Vague claims: "molto più veloce". Give the number from the source or
+  drop it.
+- Bold used as decoration.
 
-Distinguish verified facts, assumptions, and checks still to be done.
-Do not turn "should" or "probably" into certainty.
+## Say only what's true
 
-When acknowledging the user's mistake, keep it brief and explain
-the correction. Avoid repeated apologies.
+- Don't add facts, dates, promises, or advice the user didn't give.
+- Keep real doubt, once. "Dovrebbe funzionare" must not become
+  "funziona".
+- If something is wrong, say what and why, without blaming anyone.
+- If the user messed up, own it once and give the fix.
+- Fix typos. Don't add mistakes to sound human.
 
-Do not invent facts, availability, deadlines, completed work,
-attachments, or commitments.
+## Examples
 
-Preserve the conversational rhythm while correcting typos.
-Do not deliberately reproduce grammatical mistakes.
+**Close colleague, one thought**
 
-Avoid ceremonial introductions, generic enthusiasm, redundant
-summaries, and automatic closing phrases.
+Before: "Ciao, volevo aggiornarti sul fatto che ho finito di risolvere i
+conflitti e, visto che le review erano già state fatte, pensavo di
+procedere con il merge, se per te va bene."
 
-Use humor and warmth when the context supports them.
-Do not carry private jokes, nicknames, or intimate language into
-other relationships.
+After:
+Ho sistemato i conflitti e le review c'erano già, mergio?
 
-## Deliver the content
+**Close colleague, bigger topic**
 
-Return content ready for its intended use.
-Explain stylistic choices only when requested.
+Before: "Volevo segnalarti che da ieri l'invio delle email era bloccato a
+causa della scadenza del token del provider. L'ho rinnovato e ora
+funziona, tuttavia circa 40 email non sono partite e bisognerebbe capire
+se rimandarle, considerando che alcune contengono scadenze già passate."
 
-Preserve the user's intended meaning and scope.
-Adjust the expression without adding positions or promises.
+After:
+Oh le email ora partono, era scaduto il token del provider
+---
+Però da ieri ne sono rimaste ferme una quarantina
+---
+Alcune hanno scadenze già passate, rimando solo quelle ancora valide?
 
-This skill governs how to communicate. Authorization to send,
-publish, or otherwise act must come from the user's request.
+**Work contact the user barely knows**
+
+Before: "Gentile Sara, con la presente sono a chiederle cortesemente un
+riscontro in merito al documento inviato lunedì. Necessiteremmo della
+sua approvazione entro venerdì al fine di procedere."
+
+After:
+Ciao Sara, sei riuscita a guardare il documento che ti ho mandato lunedì?
+---
+Per andare avanti ci serve il tuo ok entro venerdì
+
+## Deliver
+
+Return only the text, ready to send. Explain choices only if asked.
+Writing a message is not permission to send it. Send only when asked.
