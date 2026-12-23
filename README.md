@@ -16,6 +16,11 @@ Reusable skills for projects.
 
 - `playbook/mini-me.md` — Luca's nine rules for writing code, ordered by importance so the earlier rule wins a conflict: proof on the running program, safe production effects, smallest change, search before writing, only what is needed, where code lives, explicit types, lean structure, and size and flow limits. It distills his chosen rules from `engineer/engineering-manager`'s six skills, strengthened with the matching checks of `thermo-nuclear-code-quality-review`. The frontmatter (`extends`, `when`) follows the `poteto-mode` project playbook format, so a copy in `~/.agents/playbooks/` applies in every repository.
 
+## PM
+
+- `pm/story/` — Writes, rewrites, or splits a user story and publishes it to Jira (`/story`): one "Come / Voglio / Così" sentence, what happens today, and 3-7 numbered acceptance criteria. Turns technical work into a Task, marks missing facts as `[da decidere]` instead of guessing, and never touches Epics, which other departments write.
+- `pm/ticket/` — Divides a story into subtasks, one per PR (`/ticket`): always reads the code first, uses the fewest PRs that can each be tried on their own (max 6), keeps cleanup apart from new behaviour, and links real blockers so the rest runs in parallel. Creates nothing when one PR is enough, publishes to Jira, and never edits the parent.
+
 ## Ops
 
 - `ops/aws-impersonate/` — AWS CLI login for an IAM user with `aws login --remote` (username + password, no SSO, no CLI install), then identity check.
