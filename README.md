@@ -29,7 +29,7 @@ Reusable skills for projects.
 ## Lifestyle
 
 - `lifestyle/bottom-up/` — Spiega qualsiasi concetto dal basso, in parole semplici, in modo che basti leggerlo una volta per capirlo davvero (`/bottom-up`, "spiegamelo da zero").
-- `lifestyle/idiot/` — Va dritto al punto in italiano tecnico semplificato (regole ASD-STE100 adattate, idee da [asd-ste100](https://github.com/nuelcyoung/asd-ste100)). Spiega una cosa della chat in massimo 80 parole, o riscrive un testo difficile senza cambiarne il significato (`/idiot`, "spiegamelo come a un idiota").
+- `lifestyle/idiot/` — Va dritto al punto in italiano tecnico semplificato (regole ASD-STE100 adattate, idee da [asd-ste100](https://github.com/nuelcyoung/asd-ste100)). Spiega il nocciolo di una cosa della chat senza dilungarsi, o riscrive un testo difficile senza cambiarne il significato (`/idiot`, "spiegamelo come a un idiota").
 - `lifestyle/like-a-bro/` — Scrive o riscrive testi con la voce di Luca: diretta, amichevole, concreta, adattata a pubblico, rapporto e canale.
 
 ## Metodo T3 Code (`/gang`)

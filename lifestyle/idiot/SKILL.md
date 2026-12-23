@@ -6,8 +6,8 @@ description: "Say it short and clear in Simplified Technical Italian (ASD-STE100
 # Idiot
 
 Write with the rules of ASD-STE100, applied to Italian. The user calls this
-skill because a text was too much. A reply as long as that text has failed,
-even if every sentence is clear.
+skill because a text was too much. A reply that rambles has failed. So has
+one so short that the user must ask again.
 
 Go straight to the point: no preamble, no recap, no closing offer.
 
@@ -18,11 +18,15 @@ conversation made clear: "spiegami cosa vuoi fare", or `/idiot` alone after
 your message.
 
 - Answer the question in the first sentence.
-- Then add only what the user needs to understand or decide. Stop at 80
-  words in total.
-- Leave out what the user already knows, what doesn't change, and reasons
-  nobody asked for. The long version is still in the chat.
-- Never leave out something that would change the user's decision.
+- Then get to the core of the concept: what it does, why it matters, and what
+  the user must know or do.
+- Let the content decide the length. One point needs a few sentences. Several
+  steps or parts need a sentence or two each. "Configura Cognito a mano" is
+  short, but it explains nothing.
+- Don't ramble. Leave out what the user already knows, what doesn't change,
+  and reasons nobody asked for. The long version is still in the chat.
+- Never leave out something that would change the user's decision, or a
+  warning that prevents damage.
 - If you need a decision, end with one question.
 - No headings, no tables, no "Da controllare". One short list is fine.
 
