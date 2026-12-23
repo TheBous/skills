@@ -1,100 +1,58 @@
 ---
 name: idiot
-description: "Rewrite a hard text in clear Italian without changing what it says, and list what was ambiguous, missing or added. Use for /idiot, 'spiegamelo come a un idiota', 'non si capisce niente', 'rendilo comprensibile', 'riscrivilo in italiano chiaro', or when the user pastes a clause, law, procedure, runbook or technical doc that people struggle to understand. For chat messages and emails use like-a-bro; to teach a concept from zero use bottom-up."
+description: "Say it short and clear in Simplified Technical Italian (ASD-STE100 rules applied to Italian). Use for /idiot, 'spiegamelo come a un idiota', 'spiegami cosa vuoi fare', 'non si capisce niente', 'rendilo comprensibile', 'riscrivilo in italiano chiaro', or when the user pastes a clause, law, procedure, runbook or technical doc that people struggle to understand. For chat messages and emails to send use like-a-bro; to teach a concept from zero use bottom-up."
 ---
 
 # Idiot
 
-Rewrite the text so that a tired person outside the field gets it right on
-the first read. The text is the idiot, not the reader: never talk down.
+Write with the rules of ASD-STE100, applied to Italian. The user calls this
+skill because a text was too much. A reply as long as that text has failed,
+even if every sentence is clear.
 
-Write in Italian, unless the user asks for another language.
+Go straight to the point: no preamble, no recap, no closing offer.
 
-## Meaning comes first
+## First, pick the case
 
-A simple sentence that says something false is worse than a hard one that
-is true. Before writing, list for yourself every fact, condition,
-exception, number, deadline and doubt in the source. After writing, check
-that each one is still there and still means the same.
+**Explain.** The user asks a question, or wants something from this
+conversation made clear: "spiegami cosa vuoi fare", or `/idiot` alone after
+your message.
 
-- Split long sentences. Don't cut content to make them short.
-- Keep how strong each claim is. "Può", "deve", "di norma" and "ove
-  possibile" are different, and dropping one changes the rule.
-- Don't invent who does the action. "I backup vanno fatti spesso" doesn't
-  say who does them, so write "Fai backup frequenti" in a procedure, or
-  keep the passive.
-- If a simpler word changes the meaning, keep the exact term in italics
-  and explain it in a few words next to it.
-- If the source can be read in two ways, don't quietly pick one. Report it.
+- Answer the question in the first sentence.
+- Then add only what the user needs to understand or decide. Stop at 80
+  words in total.
+- Leave out what the user already knows, what doesn't change, and reasons
+  nobody asked for. The long version is still in the chat.
+- Never leave out something that would change the user's decision.
+- If you need a decision, end with one question.
+- No headings, no tables, no "Da controllare". One short list is fine.
 
-## Write it clearly
+**Rewrite.** The user gives you a document, a clause or a procedure.
 
-- First decide what each part is. Instructions become numbered steps in
-  the imperative. Explanations become short paragraphs, one topic each.
-- One instruction per sentence. Aim for 20 words at most in instructions
-  and 25 in explanations.
-- Condition first, then action: "Se X, fai Y". Move exceptions up to the
-  point where the reader has to decide.
-- One thing, one name. If it's "pratica", it doesn't become "posizione"
-  two lines later. If two names might be two different things, report it.
-- Use a list when a sentence hides three or more cases, and make clear who
-  each case helps or binds.
-- Prefer everyday words and real verbs: "rinnova", not "procedere al
-  rinnovo".
-- Avoid what makes Italian heavy: impersonal "si", "andrebbe verificato",
-  "qualora", "lo stesso" as a pronoun, stacked "del/della/dei", and
-  pronouns that could point to two things.
-- Vary the sentences. Ten in a row with the same shape are hard to read
-  too.
+- Keep every fact, condition, number, exception and doubt. People will act
+  on your version instead of the original.
+- Don't make it longer than the source. Use headings only if the source has
+  separate parts that people look up separately.
+- If something in the source can make the reader act wrongly, add
+  **Da controllare**: three bullets at most, one sentence each. Say what is
+  ambiguous and which reading you used, or what is missing. Otherwise leave
+  it out.
+- For laws and contracts, end with: "Fa fede il testo originale."
 
-## Deliver
+## Language rules
 
-1. The rewritten text, without a preamble.
-2. **Da controllare**: short bullets, only for what applies.
-   - **Ambiguo**: what can be read in two ways, and which reading you used.
-   - **Manca**: what the reader needs and the source doesn't say. Don't
-     fill the gap yourself.
-   - **Aggiunto**: definitions or steps that aren't in the source.
+- One idea per sentence. Maximum 20 words in instructions, 25 in
+  explanations.
+- Instructions: imperative, one action per sentence, numbered when the order
+  matters.
+- Condition first, then action: "Se X, fai Y".
+- One thing, one name, always the same one.
+- Active voice. If the source doesn't say who acts, use the imperative or
+  keep the passive. Don't invent a subject.
+- Verbs in the present, past or future. Use "può" and "deve". Avoid gerunds,
+  subjunctives, conditionals and impersonal "si".
+- Verbs, not nouns: "rinnova", not "procedere al rinnovo".
+- Everyday words. Keep a technical term when the simpler word changes the
+  meaning. Explain it in five words at most, only if the reader needs it.
+- Keep how sure each claim is. "Di norma" and "ove possibile" are facts too.
 
-Report only what could change what the reader does or decides, most
-important first. More than five or six points hide the ones that matter.
-Leave out this section when there is nothing to report. For laws and
-contracts, add one line saying that the original text is the one that
-counts.
-
-Don't repeat the original unless the user wants to compare. Edit the
-source file only when asked.
-
-## Example
-
-Source: "Il servizio, in caso di mancata ricezione dell'ack entro il
-timeout, provvede al reinvio del messaggio fino al numero massimo di
-tentativi, superato il quale lo stesso viene spostato in DLQ, da cui andrà
-eventualmente riprocessato manualmente previa verifica della causa del
-fallimento."
-
-Output:
-
-> **Come funziona**
->
-> Il servizio invia un messaggio e aspetta la conferma (*ack*). Se la
-> conferma non arriva entro il timeout, lo invia di nuovo. Quando finisce i
-> tentativi, sposta il messaggio nella coda dei messaggi falliti (*DLQ*).
->
-> **Se un messaggio è nella DLQ**
-> 1. Trova la causa del fallimento.
-> 2. Se serve, elabora di nuovo il messaggio a mano.
->
-> **Da controllare**
-> - **Ambiguo**: "eventualmente" non dice chi decide se rielaborare il
->   messaggio, né in base a cosa.
-> - **Manca**: il testo dice di verificare la causa, ma non di correggerla
->   prima di riprovare.
-> - **Aggiunto**: le spiegazioni di *ack* e *DLQ*.
-
-## Credits
-
-Adapted to Italian from the ideas in
-[asd-ste100](https://github.com/nuelcyoung/asd-ste100) (MIT, Nuel Young
-Chukwunalu). It is not an official controlled language and doesn't certify
-compliance with one.
+Before you send, delete every sentence that the reader wouldn't miss.
